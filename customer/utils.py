@@ -119,6 +119,10 @@ def order_whatsapp_url(order, store):
         lines += ["", f"Notes: {order.notes}"]
     text = quote("\n".join(lines))
     number = "".join(ch for ch in (store.whatsapp_number or settings.WHATSAPP_NUMBER) if ch.isdigit())
+
+    if len(number) == 10:
+        number = "91" + number
+
     return f"https://wa.me/{number}?text={text}"
 
 

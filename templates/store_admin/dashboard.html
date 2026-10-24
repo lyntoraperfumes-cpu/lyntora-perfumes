@@ -6,7 +6,7 @@
   <div class="admin-panel"><h2>Recent Orders</h2>{% for o in recent_orders %}<div class="admin-row"><span>#{{ o.id }} · {{ o.name }}<small>{{ o.created_at }}</small></span><b>₹{{ o.total }}</b></div>{% empty %}<p>No orders yet.</p>{% endfor %}</div>
   <div class="admin-panel"><h2>Customer Messages</h2>{% for m in recent_messages %}<div class="admin-row"><span>{{ m.name }}<small>{{ m.message|truncatechars:60 }}</small></span><a href="{% url 'admin_portal:admin_messages' %}">View</a></div>{% empty %}<p>No messages yet.</p>{% endfor %}</div>
 </div>
-<div class="admin-panel helpline-panel"><h2>WhatsApp Helpline</h2><p>Use WhatsApp to communicate directly with customers or answer order questions.</p><a class="btn whatsapp" target="_blank" href="https://wa.me/{{ store.whatsapp_number }}">OPEN WHATSAPP · {{ store.whatsapp_number }}</a></div>
+<div class="admin-panel helpline-panel"><h2>WhatsApp Helpline</h2><p>Use WhatsApp to communicate directly with customers or answer order questions.</p><a class="btn whatsapp" target="_blank" href="https://wa.me/{{ whatsapp_number }}">OPEN WHATSAPP · {{ store.whatsapp_number }}</a></div>
 {% if announcements %}<div class="admin-panel"><h2>Admin-side messages</h2>{% for a in announcements %}<div class="notice"><b>{{ a.title }}</b><p>{{ a.body }}</p></div>{% endfor %}</div>{% endif %}
 {% endblock %}
 
