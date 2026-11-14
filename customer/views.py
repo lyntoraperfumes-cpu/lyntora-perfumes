@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from .forms import (
     CheckoutForm, CustomerMessageForm, EmailForm, OTPForm
 )
-from .models import Category, Product, Customer, Cart, CustomerMessage, StoreMessage, SitePhoto, Order
+from .models import Category, Product, ProductVariant, Customer, Cart, CustomerMessage, StoreMessage, SitePhoto, Order
 from .utils import (
     active_store_messages, attach_cart_to_customer, cart_total, create_and_send_otp,
     create_order_from_cart, get_or_create_cart, get_store, normalize_email,
@@ -99,26 +99,60 @@ def category_products(request, slug):
 def product_detail(request, slug):
     product = get_object_or_404(_product_queryset(), slug=slug)
     related = _product_queryset().filter(category=product.category).exclude(pk=product.pk)[:4]
-    return render(request, "store/product_detail.html", {"product": product, "related": related})
+    variants = list(product.variants.filter(is_active=True))
+
+    default_variant = next(
+        (
+            v for v in variants
+            if "100" in v.size_label.replace(" ", "")
+            and "ml" in v.size_label.lower().replace(" ", "")
+        ),
+        variants[0] if variants else None
+    )
+
+    return render(request, "store/product_detail.html", {
+        "product": product,
+        "related": related,
+        "variants": variants,
+        "default_variant": default_variant,
+    })
 
 
 def cart_view(request):
     cart = get_or_create_cart(request)
-    items = cart.items.select_related("product", "product__category")
+    items = cart.items.select_related("product", "product__category", "variant")
     return render(request, "store/cart.html", {"cart": cart, "items": items, "total": cart_total(cart)})
 
 
 @require_POST
 def add_to_cart(request, product_id):
     product = get_object_or_404(_product_queryset(), pk=product_id)
+    active_variants = product.variants.filter(is_active=True)
+    variant = None
+    variant_id = (request.POST.get("variant_id") or "").strip()
+    if active_variants.exists():
+        if not variant_id:
+            messages.error(request, "Please select a size before adding this perfume to your cart.")
+            return redirect("customer:product_detail", slug=product.slug)
+        variant = get_object_or_404(ProductVariant, pk=variant_id, product=product, is_active=True)
     cart = get_or_create_cart(request)
-    item, created = cart.items.get_or_create(product=product, defaults={"quantity": 1})
-    if not created:
+    item = cart.items.filter(product=product, variant=variant).first()
+    if item:
         item.quantity += 1
-        item.save(update_fields=["quantity"])
+        if variant:
+            item.variant_label = variant.size_label
+            item.unit_price_snapshot = variant.price
+        item.save(update_fields=["quantity", "variant_label", "unit_price_snapshot"])
+    else:
+        cart.items.create(product=product, variant=variant, quantity=1,
+                          variant_label=variant.size_label if variant else "",
+                          unit_price_snapshot=variant.price if variant else product.price)
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
         return JsonResponse({"ok": True, "count": sum(cart.items.values_list("quantity", flat=True))})
-    messages.success(request, f"{product.name} added to your cart.")
+    label = f" ({variant.size_label})" if variant else ""
+    messages.success(request, f"{product.name}{label} added to your cart.")
+    if request.POST.get("buy_now"):
+        return redirect("customer:checkout")
     return redirect(request.POST.get("next") or "customer:cart")
 
 

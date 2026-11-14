@@ -110,6 +110,25 @@
 
   </div>
 
+  <section class="product-form-card" style="margin-top:22px">
+    <div class="product-form-heading"><div><span>SIZE & PRICING</span><h2>Product Variants</h2><p>Add the sizes and prices customers can choose. No sizes are pre-filled.</p></div></div>
+    {{ variant_formset.management_form }}
+    {% if variant_formset.non_form_errors %}<div class="admin-alert">{{ variant_formset.non_form_errors }}</div>{% endif %}
+    {% for vf in variant_formset %}
+      <div class="product-form-grid" style="border-top:1px solid #ddd;padding:14px 0">
+        {% for hidden in vf.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="product-field"><label>Size label</label>{{ vf.size_label }}{{ vf.size_label.errors }}</div>
+        <div class="product-field"><label>Price (₹)</label>{{ vf.price }}{{ vf.price.errors }}</div>
+        <div class="product-field"><label>Compare at price (₹)</label>{{ vf.compare_at_price }}{{ vf.compare_at_price.errors }}</div>
+        <div class="product-field"><label>Sort order</label>{{ vf.sort_order }}{{ vf.sort_order.errors }}</div>
+        <div class="product-field"><label>Active</label>{{ vf.is_active }}</div>
+        {% if vf.instance.pk %}<div class="product-field"><label>Delete this size</label>{{ vf.DELETE }}</div>{% endif %}
+        {% if vf.non_field_errors %}<div class="field-error">{{ vf.non_field_errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <p><small>One blank row is provided. Save, then edit again to add more sizes. Existing sizes can be edited or deleted.</small></p>
+  </section>
+
   <div class="product-form-actions">
     <a class="admin-cancel-btn" href="{% url back_url %}">Cancel</a>
     <button type="submit" class="btn admin-save-btn">SAVE CHANGES</button>

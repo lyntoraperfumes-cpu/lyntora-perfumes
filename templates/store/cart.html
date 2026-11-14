@@ -7,7 +7,7 @@
     {% for item in items %}
     <div class="cart-item">
       <div class="cart-thumb">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}<div class="placeholder-bottle small"></div>{% endif %}</div>
-      <div class="cart-meta"><b>{{ item.product.name }}</b><span>{{ item.product.category.name }}</span><strong>₹{{ item.product.price }}</strong></div>
+      <div class="cart-meta"><b>{{ item.product.name }}</b><span>{{ item.product.category.name }}</span>{% if item.size_label %}<span>Size: {{ item.size_label }}</span>{% endif %}<strong>₹{{ item.unit_price }}</strong><small>Line total: ₹{{ item.line_total|floatformat:2 }}</small></div>
       <form method="post" action="{% url  'customer:update_cart' item.id %}" class="qty">{% csrf_token %}<input type="number" min="1" name="quantity" value="{{ item.quantity }}"><button>Update</button></form>
       <form method="post" action="{% url  'customer:remove_from_cart' item.id %}">{% csrf_token %}<button class="remove">×</button></form>
     </div>

@@ -73,11 +73,11 @@ def attach_cart_to_customer(request, customer):
 
 
 def cart_total(cart):
-    return sum((item.line_total for item in cart.items.select_related("product")), 0)
+    return sum((item.line_total for item in cart.items.select_related("product", "variant")), 0)
 
 
 def create_order_from_cart(cart, customer, data):
-    items = list(cart.items.select_related("product"))
+    items = list(cart.items.select_related("product", "variant"))
     if not items:
         raise ValueError("Your cart is empty.")
     with transaction.atomic():
@@ -93,7 +93,8 @@ def create_order_from_cart(cart, customer, data):
             OrderItem(
                 order=order,
                 product_name=item.product.name,
-                unit_price=item.product.price,
+                variant_label=item.size_label,
+                unit_price=item.unit_price,
                 quantity=item.quantity,
             )
             for item in items
@@ -113,7 +114,8 @@ def order_whatsapp_url(order, store):
         "Products:",
     ]
     for item in order.items.all():
-        lines.append(f"- {item.product_name} × {item.quantity} = ₹{item.line_total:.2f}")
+        size = f" ({item.variant_label})" if item.variant_label else ""
+        lines.append(f"- {item.product_name}{size} × {item.quantity} @ ₹{item.unit_price:.2f} = ₹{item.line_total:.2f}")
     lines += ["", f"Total: ₹{order.total:.2f}"]
     if order.notes:
         lines += ["", f"Notes: {order.notes}"]

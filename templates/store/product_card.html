@@ -12,9 +12,13 @@
     <a href="{% url  'customer:product_detail' product.slug %}" class="product-name">{{ product.name }}</a>
     <span class="category-name">{{ product.category.name }}</span>
     <div class="price">{% if product.compare_at_price %}<del>₹{{ product.compare_at_price }}</del>{% endif %} ₹{{ product.price }}</div>
-    <form method="post" action="{% url  'customer:add_to_cart' product.id %}">
-      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button class="add-btn">ADD TO CART</button>
-    </form>
+    {% if product.has_active_variants %}
+      <a class="add-btn" href="{% url 'customer:product_detail' product.slug %}">CHOOSE SIZE</a>
+    {% else %}
+      <form method="post" action="{% url  'customer:add_to_cart' product.id %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="add-btn">ADD TO CART</button>
+      </form>
+    {% endif %}
   </div>
 </article>

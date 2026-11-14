@@ -49,6 +49,26 @@ class Product(models.Model):
             return round((1 - self.price / self.compare_at_price) * 100)
         return 0
 
+    @property
+    def has_active_variants(self):
+        return self.variants.filter(is_active=True).exists()
+
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
+    size_label = models.CharField(max_length=40, help_text="Example: 30 ML")
+    price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0"))])
+    compare_at_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        constraints = [models.UniqueConstraint(fields=["product", "size_label"], name="unique_product_variant_size")]
+
+    def __str__(self):
+        return f"{self.product.name} — {self.size_label}"
+
 
 class Customer(models.Model):
     email = models.EmailField(unique=True)
@@ -97,15 +117,29 @@ class CartItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     added_at = models.DateTimeField(auto_now_add=True)
+    variant = models.ForeignKey("ProductVariant", on_delete=models.SET_NULL, null=True, blank=True, related_name="cart_items")
+    variant_label = models.CharField(max_length=40, blank=True, default="")
+    unit_price_snapshot = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["cart", "product"], name="unique_cart_product")
+            models.UniqueConstraint(fields=["cart", "product"], condition=models.Q(variant__isnull=True), name="unique_cart_product_legacy"),
+            models.UniqueConstraint(fields=["cart", "variant"], condition=models.Q(variant__isnull=False), name="unique_cart_variant"),
         ]
 
     @property
+    def unit_price(self):
+        if self.variant_id:
+            return self.variant.price
+        return self.unit_price_snapshot if self.unit_price_snapshot is not None else self.product.price
+
+    @property
+    def size_label(self):
+        return self.variant.size_label if self.variant_id else self.variant_label
+
+    @property
     def line_total(self):
-        return self.product.price * self.quantity
+        return self.unit_price * self.quantity
 
 
 class CustomerMessage(models.Model):
@@ -212,6 +246,7 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     product_name = models.CharField(max_length=180)
+    variant_label = models.CharField(max_length=40, blank=True, default="")
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     quantity = models.PositiveIntegerField(default=1)
 

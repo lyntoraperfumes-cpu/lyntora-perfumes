@@ -1,6 +1,7 @@
 from django import forms
+from django.forms import inlineformset_factory
 
-from .models import Customer, CustomerMessage, Product, Category, StoreMessage, StoreSettings, SitePhoto
+from .models import Customer, CustomerMessage, Product, ProductVariant, Category, StoreMessage, StoreSettings, SitePhoto
 
 
 class EmailForm(forms.Form):
@@ -35,6 +36,23 @@ class ProductForm(forms.ModelForm):
             "name", "slug", "category", "description", "price", "compare_at_price",
             "image", "stock", "rating", "is_new", "is_featured", "is_active"
         ]
+
+
+class ProductVariantForm(forms.ModelForm):
+    class Meta:
+        model = ProductVariant
+        fields = ["size_label", "price", "compare_at_price", "is_active", "sort_order"]
+        widgets = {
+            "size_label": forms.TextInput(attrs={"placeholder": "Example: 30 ML"}),
+            "price": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
+            "compare_at_price": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
+        }
+
+
+ProductVariantFormSet = inlineformset_factory(
+    Product, ProductVariant, form=ProductVariantForm, extra=1, can_delete=True,
+    max_num=1000, validate_max=False
+)
 
 
 class CategoryForm(forms.ModelForm):

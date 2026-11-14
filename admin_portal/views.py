@@ -13,7 +13,7 @@ from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from customer.forms import (
-    CategoryForm, EmailForm, OTPForm, ProductForm, SitePhotoForm,
+    CategoryForm, EmailForm, OTPForm, ProductForm, ProductVariantFormSet, SitePhotoForm,
     StoreMessageForm, StoreSettingsForm, HeroPhotoForm,
 )
 from customer.models import (
@@ -118,23 +118,30 @@ def _save_product_form(form):
 
 
 def admin_product_create(request):
-    form = ProductForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
-        _save_product_form(form)
-        messages.success(request, "Product created. It is now available on the customer site.")
+    product = Product()
+    form = ProductForm(request.POST or None, request.FILES or None, instance=product)
+    variant_formset = ProductVariantFormSet(request.POST or None, instance=product)
+    if request.method == "POST" and form.is_valid() and variant_formset.is_valid():
+        product = _save_product_form(form)
+        variant_formset.instance = product
+        variant_formset.save()
+        messages.success(request, "Product and size variants saved.")
         return redirect("admin_portal:admin_products")
-    return render(request, "store_admin/form.html", {"form": form, "title": "Add product", "back_url": "admin_portal:admin_products"})
+    return render(request, "store_admin/form.html", {"form": form, "variant_formset": variant_formset, "title": "Add product", "back_url": "admin_portal:admin_products"})
 
 
 @admin_required
 def admin_product_edit(request, pk):
     product = get_object_or_404(Product, pk=pk)
     form = ProductForm(request.POST or None, request.FILES or None, instance=product)
-    if request.method == "POST" and form.is_valid():
-        _save_product_form(form)
-        messages.success(request, "Product updated. Customer pages use the latest database data immediately.")
+    variant_formset = ProductVariantFormSet(request.POST or None, instance=product)
+    if request.method == "POST" and form.is_valid() and variant_formset.is_valid():
+        product = _save_product_form(form)
+        variant_formset.instance = product
+        variant_formset.save()
+        messages.success(request, "Product and size variants updated.")
         return redirect("admin_portal:admin_products")
-    return render(request, "store_admin/form.html", {"form": form, "title": f"Edit: {product.name}", "back_url": "admin_portal:admin_products"})
+    return render(request, "store_admin/form.html", {"form": form, "variant_formset": variant_formset, "title": f"Edit: {product.name}", "back_url": "admin_portal:admin_products"})
 
 
 @admin_required
