@@ -1085,3 +1085,139 @@ select {
     padding-left: 22px;
     margin-bottom: 18px;
 }
+
+
+/* =========================================
+   INSIDE LYNTORA - RESPONSIVE PHOTO GALLERY
+========================================= */
+
+.inside-lyntora-section {
+    text-align: center;
+}
+
+.inside-lyntora-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    align-items: start !important;
+}
+
+.inside-lyntora-grid article {
+    min-width: 0;
+    text-align: left;
+}
+
+.inside-lyntora-grid .news-img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin-bottom: 12px;
+}
+
+.inside-lyntora-grid article b {
+    display: block;
+    margin-top: 10px;
+}
+
+.inside-lyntora-item.gallery-hidden {
+    display: none !important;
+}
+
+.gallery-show-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 35px;
+}
+
+.gallery-show-more {
+    border: 1px solid #56358a;
+    background: #56358a;
+    color: #fff;
+    padding: 15px 35px;
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: 0.3s ease;
+}
+
+.gallery-show-more:hover {
+    background: transparent;
+    color: #56358a;
+}
+
+@media (max-width: 900px) {
+    .inside-lyntora-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .inside-lyntora-grid {
+        grid-template-columns: 1fr !important;
+        gap: 25px !important;
+    }
+
+    .inside-lyntora-grid article {
+        width: 100%;
+    }
+
+    .inside-lyntora-grid .news-img {
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+    }
+
+    .gallery-show-more-wrap {
+        margin-top: 25px;
+    }
+
+    .gallery-show-more {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+/* INSIDE LYNTORA - SHOW ALL BUTTON LIKE SHOP NOW */
+.gallery-show-more {
+    background: transparent !important;
+    border: none !important;
+    color: #171717 !important;
+    padding: 12px 0 !important;
+    font-size: 10px !important;
+    letter-spacing: 2px !important;
+    text-transform: uppercase !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s ease;
+}
+
+.gallery-show-more::after {
+    content: "→";
+    font-size: 13px;
+    transition: transform 0.3s ease;
+}
+
+.gallery-show-more:hover {
+    color: #56358a !important;
+}
+
+.gallery-show-more:hover::after {
+    transform: translateX(4px);
+}
+
+.gallery-show-more-wrap {
+    justify-content: flex-start !important;
+    margin-top: 20px !important;
+}
+
+/* CENTER SHOW ALL PHOTOS */
+.gallery-show-more-wrap {
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+}
