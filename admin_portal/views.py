@@ -210,7 +210,7 @@ def admin_photo_create(request):
         form.save()
         messages.success(request, "Website photo added.")
         return redirect("admin_portal:admin_photos")
-    return render(request, "store_admin/form.html", {"form": form, "title": "Add website photo", "back_url": "admin_portal:admin_photos"})
+    return render(request, "store_admin/photo_form.html", {"form": form, "title": "Add website photo", "back_url": "admin_portal:admin_photos"})
 
 
 @admin_required
@@ -221,7 +221,7 @@ def admin_photo_edit(request, pk):
         form.save()
         messages.success(request, "Website photo updated.")
         return redirect("admin_portal:admin_photos")
-    return render(request, "store_admin/form.html", {"form": form, "title": f"Edit photo: {photo.title or photo.pk}", "back_url": "admin_portal:admin_photos"})
+    return render(request, "store_admin/photo_form.html", {"form": form, "title": f"Edit photo: {photo.title or photo.pk}", "back_url": "admin_portal:admin_photos"})
 
 
 @admin_required
