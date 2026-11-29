@@ -1068,3 +1068,20 @@ select {
     display: block !important;
     background: #f7f6f3;
 }
+
+/* Product description formatting */
+.product-description {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #555;
+}
+
+.product-description p {
+    margin: 0 0 18px;
+}
+
+.product-description ul,
+.product-description ol {
+    padding-left: 22px;
+    margin-bottom: 18px;
+}

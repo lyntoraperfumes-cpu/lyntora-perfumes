@@ -30,7 +30,9 @@
       {% else %}
         <div class="big-price">₹{{ product.price }} {% if product.compare_at_price %}<del>₹{{ product.compare_at_price }}</del>{% endif %}</div>
       {% endif %}
-      <p>{{ product.description|default:"A refined fragrance selected for the Lyntora collection." }}</p>
+      <div class="product-description">
+    {{ product.description|default:"A refined fragrance selected for the Lyntora collection."|linebreaks }}
+</div>
       <p class="stock">{% if product.stock %}{{ product.stock }} available{% else %}Availability confirmed by store{% endif %}</p>
       <button class="btn" type="submit">ADD TO CART</button>
       <button class="btn" type="submit" name="buy_now" value="1">BUY NOW</button>
