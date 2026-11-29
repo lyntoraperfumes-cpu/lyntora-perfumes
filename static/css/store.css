@@ -1221,3 +1221,35 @@ select {
     text-align: center !important;
     width: 100% !important;
 }
+
+/* HOME PAGE CATEGORY FILTER */
+
+.home-category-filter {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 28px;
+}
+
+.home-category-btn {
+    background: #fff;
+    border: 1px solid #ddd;
+    color: #444;
+    padding: 10px 22px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    transition: .25s;
+}
+
+.home-category-btn:hover,
+.home-category-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.home-filter-item {
+    min-width: 0;
+}

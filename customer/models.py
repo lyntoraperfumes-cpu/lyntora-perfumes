@@ -253,3 +253,52 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.unit_price * self.quantity
+
+class HomeRecommendationSettings(models.Model):
+    MODE_CHOICES = [
+        ("manual", "Manual Selection"),
+        ("automatic", "Automatic"),
+    ]
+
+    ALGORITHM_CHOICES = [
+        ("best_selling", "Best Selling"),
+        ("top_rated", "Top Rated"),
+        ("new_arrivals", "New Arrivals"),
+    ]
+
+    is_active = models.BooleanField(default=True, verbose_name="Enable Recommended Section")
+    mode = models.CharField(max_length=20, choices=MODE_CHOICES, default="manual")
+    algorithm = models.CharField(
+        max_length=30,
+        choices=ALGORITHM_CHOICES,
+        default="top_rated"
+    )
+    product_count = models.PositiveIntegerField(default=8)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Home Recommendation Settings"
+        verbose_name_plural = "Home Recommendation Settings"
+
+    def __str__(self):
+        return "Homepage Recommended Products Settings"
+
+
+class HomeRecommendedProduct(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="home_recommendations"
+    )
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "Recommended Product"
+        verbose_name_plural = "Recommended Products"
+        unique_together = ("product",)
+
+    def __str__(self):
+        return f"{self.order} - {self.product.name}"

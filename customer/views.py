@@ -46,9 +46,9 @@ def home(request):
     products = _product_queryset()
     photos = SitePhoto.objects.filter(active=True)
     context = {
-        "new_arrivals": products.filter(is_new=True)[:8],
-        "featured": products.filter(is_featured=True)[:4],
-        "top_rated": products.order_by("-rating", "-created_at")[:8],
+        "new_arrivals": products.filter(is_new=True).order_by("?")[:8],
+"featured": products.filter(is_featured=True).order_by("?")[:4],
+"top_rated": products.order_by("?")[:8],
         "categories": Category.objects.filter(active=True),
         "messages": active_store_messages(),
         "hero_photos": photos.filter(placement="hero"),
@@ -78,7 +78,7 @@ def shop(request):
     elif sort == "new":
         qs = qs.order_by("-created_at")
     else:
-        qs = qs.order_by("-is_featured", "-rating", "-created_at")
+        qs = qs.order_by("?")
     return render(request, "store/shop.html", {
         "products": qs,
         "categories": Category.objects.filter(active=True),

@@ -19,6 +19,7 @@ from customer.forms import (
 from customer.models import (
     Category, Product, Customer, Cart, CustomerMessage, StoreMessage,
     StoreSettings, SitePhoto, Order,
+    HomeRecommendationSettings, HomeRecommendedProduct,
 )
 from customer.utils import create_and_send_otp, get_store, normalize_email, notify_admin, verify_otp
 from PIL import Image
@@ -313,3 +314,66 @@ def admin_settings(request):
     return render(request, "store_admin/settings.html", {
         "form": form, "title": "Store settings", "back_url": "admin_portal:admin_dashboard"
     })
+
+@admin_required
+def admin_recommended_products(request):
+    settings_obj, created = HomeRecommendationSettings.objects.get_or_create(pk=1)
+
+    products = Product.objects.filter(
+        is_active=True
+    ).select_related("category").order_by("name")
+
+    if request.method == "POST":
+        settings_obj.is_active = request.POST.get("is_active") == "on"
+        settings_obj.mode = request.POST.get("mode", "manual")
+        settings_obj.algorithm = request.POST.get("algorithm", "top_rated")
+
+        try:
+            settings_obj.product_count = max(
+                1, min(50, int(request.POST.get("product_count", 8)))
+            )
+        except (ValueError, TypeError):
+            settings_obj.product_count = 8
+
+        settings_obj.save()
+
+        selected_ids = request.POST.getlist("selected_products")
+
+        HomeRecommendedProduct.objects.exclude(
+            product_id__in=selected_ids
+        ).delete()
+
+        for product_id in selected_ids:
+            try:
+                order_value = int(request.POST.get(f"order_{product_id}", 0))
+            except (ValueError, TypeError):
+                order_value = 0
+
+            HomeRecommendedProduct.objects.update_or_create(
+                product_id=product_id,
+                defaults={"order": order_value, "is_active": True},
+            )
+
+        messages.success(request, "Recommended Products settings saved successfully!")
+        return redirect("admin_portal:admin_recommended_products")
+
+    selected_products = HomeRecommendedProduct.objects.select_related(
+        "product", "product__category"
+    ).order_by("order", "id")
+
+    selected_ids = list(
+        selected_products.values_list("product_id", flat=True)
+    )
+
+    context = {
+        "recommendation_settings": settings_obj,
+        "products": products,
+        "selected_products": selected_products,
+        "selected_ids": selected_ids,
+    }
+
+    return render(
+        request,
+        "store_admin/recommended_products.html",
+        context,
+    )

@@ -1,0 +1,93 @@
+{% extends "store_admin/base_admin.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Recommended Products</h1>
+    <p>Manage products displayed on your homepage.</p>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="card">
+        <h3>Recommendation Settings</h3>
+
+        <label>
+            <input type="checkbox" name="is_active"
+                   {% if recommendation_settings.is_active %}checked{% endif %}>
+            Enable Recommended Products Section
+        </label>
+
+        <br><br>
+
+        <label>Selection Mode</label>
+        <select name="mode">
+            <option value="manual"
+                {% if recommendation_settings.mode == "manual" %}selected{% endif %}>
+                Manual Selection
+            </option>
+
+            <option value="automatic"
+                {% if recommendation_settings.mode == "automatic" %}selected{% endif %}>
+                Automatic
+            </option>
+        </select>
+
+        <br><br>
+
+        <label>Automatic Algorithm</label>
+        <select name="algorithm">
+            <option value="best_selling"
+                {% if recommendation_settings.algorithm == "best_selling" %}selected{% endif %}>
+                Best Selling
+            </option>
+
+            <option value="top_rated"
+                {% if recommendation_settings.algorithm == "top_rated" %}selected{% endif %}>
+                Top Rated
+            </option>
+
+            <option value="new_arrivals"
+                {% if recommendation_settings.algorithm == "new_arrivals" %}selected{% endif %}>
+                New Arrivals
+            </option>
+        </select>
+
+        <br><br>
+
+        <label>Number of Products</label>
+        <input type="number" name="product_count"
+               min="1" max="50"
+               value="{{ recommendation_settings.product_count }}">
+    </div>
+
+    <div class="card">
+        <h3>Manually Select Products</h3>
+
+        {% for product in products %}
+        <div class="product-item">
+            <label>
+                <input type="checkbox"
+                       name="selected_products"
+                       value="{{ product.id }}"
+                       {% if product.id in selected_ids %}checked{% endif %}>
+
+                {{ product.name }}
+            </label>
+
+            <input type="number"
+                   name="order_{{ product.id }}"
+                   value="{% for selected in selected_products %}{% if selected.product_id == product.id %}{{ selected.order }}{% endif %}{% endfor %}"
+                   placeholder="Order"
+                   style="width:80px;">
+        </div>
+        {% empty %}
+        <p>No active products available.</p>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Save Recommendations
+    </button>
+</form>
+{% endblock %}

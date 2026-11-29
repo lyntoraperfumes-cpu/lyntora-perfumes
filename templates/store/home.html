@@ -8,7 +8,67 @@
 <section class="section container"><div class="section-title"><span>CURATED FOR YOU</span><h2>DEAL OF THE DAY</h2></div><div class="product-grid four">{% for product in new_arrivals %}{% include "store/product_card.html" with product=product %}{% empty %}{% for product in top_rated|slice:":4" %}{% include "store/product_card.html" with product=product %}{% endfor %}{% endfor %}</div></section>
 <section class="promo container">{% for photo in promo_photos|slice:":1" %}<div class="promo-photo"><img src="{{ photo.image.url }}" alt="{{ photo.alt_text|default:photo.title }}"></div>{% endfor %}<div><span>TOP COLLECTION</span><h2>Best Collection</h2><p>Fragrances selected to become part of your everyday signature.</p><a href="{% url  'customer:shop' %}">SHOP NOW →</a></div></section>
 <section class="collection container">{% for photo in collection_photos|slice:":1" %}<img src="{{ photo.image.url }}" alt="{{ photo.alt_text|default:photo.title }}">{% endfor %}<div><span>COLLECTION ARRIVED</span><h2>Find your next signature.</h2><p>New scents, timeless classics and everyday favorites.</p><a class="btn light" href="{% url  'customer:shop' %}?sort=new">SHOP NOW</a></div></section>
-<section class="section container"><div class="pill-tabs"><a class="active" href="{% url  'customer:shop' %}">Recommended</a><a href="{% url  'customer:shop' %}?sort=new">New Arrivals</a><a href="{% url  'customer:shop' %}?sort=rating">Top Rated</a></div><div class="product-grid four">{% for product in top_rated %}{% include "store/product_card.html" with product=product %}{% endfor %}</div></section>
+<section class="section container home-products-section">
+
+    <div class="section-title">
+        <span>CURATED FOR YOU</span>
+        <h2>RECOMMENDED</h2>
+    </div>
+
+    <div class="home-category-filter">
+        <button class="home-category-btn active" data-category="all">
+            ALL
+        </button>
+
+        {% for c in categories %}
+        <button class="home-category-btn" data-category="{{ c.slug }}">
+            {{ c.name|upper }}
+        </button>
+        {% endfor %}
+    </div>
+
+    <div class="product-grid four home-filter-grid">
+        {% for product in top_rated %}
+        <div class="home-filter-item"
+             data-category="{{ product.category.slug }}">
+            {% include "store/product_card.html" with product=product %}
+        </div>
+        {% endfor %}
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const buttons = document.querySelectorAll(".home-category-btn");
+    const products = document.querySelectorAll(".home-filter-item");
+
+    buttons.forEach(function(button) {
+        button.addEventListener("click", function() {
+
+            buttons.forEach(function(btn) {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            const selectedCategory = button.dataset.category;
+
+            products.forEach(function(product) {
+                if (
+                    selectedCategory === "all" ||
+                    product.dataset.category === selectedCategory
+                ) {
+                    product.style.display = "";
+                } else {
+                    product.style.display = "none";
+                }
+            });
+
+        });
+    });
+});
+</script>
 <section class="section container inside-lyntora-section">
 <div class="section-title">
 <span>OUR LATEST NEWS</span>

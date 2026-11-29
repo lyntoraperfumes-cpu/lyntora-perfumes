@@ -26,4 +26,5 @@ urlpatterns = [
     path("photos/<int:pk>/delete/", views.admin_photo_delete, name="admin_photo_delete"),
     path("announcements/", views.admin_announcements, name="admin_announcements"),
     path("settings/", views.admin_settings, name="admin_settings"),
+    path("recommended-products/", views.admin_recommended_products, name="admin_recommended_products"),
 ]
